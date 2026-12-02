@@ -14,13 +14,27 @@ const startingNotes = [
   },
 ]
 
+function loadSavedDraft() {
+  try {
+    const saved = localStorage.getItem('draft')
+    if (!saved) return { title: '', body: '' }
+    const parsed = JSON.parse(saved)
+    return {
+      title: typeof parsed?.title === 'string' ? parsed.title : '',
+      body: typeof parsed?.body === 'string' ? parsed.body : '',
+    }
+  } catch {
+    return { title: '', body: '' }
+  }
+}
+
 function Notes() {
   const [notes, setNotes] = useState(() => {
     const saved = localStorage.getItem('notes')
     return saved ? JSON.parse(saved) : startingNotes
   })
 
-  const [form, setForm] = useState({ title: '', body: '' })
+  const [form, setForm] = useState(loadSavedDraft)
   const [search, setSearch] = useState('')
   const titleRef = useRef(null)
 
@@ -55,6 +69,7 @@ function Notes() {
 
     setNotes([...notes, newNote])
     setForm({ title: '', body: '' })
+    localStorage.removeItem('draft')
     titleRef.current?.focus()
   }
 
