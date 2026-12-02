@@ -1,18 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import NoteCard from './NoteCard.jsx'
 
-const startingNotes = [
-  {
-    id: 1,
-    title: 'Review map and filter',
-    body: 'Redo the TodoMVC steps without looking at the guide.',
-  },
-  {
-    id: 2,
-    title: 'Prepare for the quiz',
-    body: 'Practice writing one handler for many inputs.',
-  },
-]
+const API_URL = import.meta.env.VITE_API_URL
 
 function loadSavedDraft() {
   try {
@@ -29,18 +18,35 @@ function loadSavedDraft() {
 }
 
 function Notes() {
-  const [notes, setNotes] = useState(() => {
-    const saved = localStorage.getItem('notes')
-    return saved ? JSON.parse(saved) : startingNotes
-  })
-
+  const [notes, setNotes] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [form, setForm] = useState(loadSavedDraft)
   const [search, setSearch] = useState('')
   const titleRef = useRef(null)
 
   useEffect(() => {
-    localStorage.setItem('notes', JSON.stringify(notes))
-  }, [notes])
+    let ignore = false
+
+    async function loadNotes() {
+      try {
+        const res = await fetch(API_URL + '/notes')
+        if (!res.ok) {
+          throw new Error('The server answered ' + res.status)
+        }
+        const data = await res.json()
+        if (!ignore) setNotes(data)
+      } catch (err) {
+        if (!ignore) setError(err.message)
+      }
+      if (!ignore) setLoading(false)
+    }
+
+    loadNotes()
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -135,9 +141,13 @@ function Notes() {
       <section className="px-12 py-11">
         <h2 className="mb-6 text-3xl">All notes</h2>
 
-        {filteredNotes.length === 0 ? (
-          <p className="italic text-[#949494]">No notes yet</p>
-        ) : (
+        {loading && <p className="text-lg text-[#949494]">Loading notes...</p>}
+        {error && <p className="text-lg text-[#b83f45]">{error}</p>}
+        {!loading && !error && filteredNotes.length === 0 && (
+          <p className="text-lg text-[#949494]">No notes found</p>
+        )}
+
+        {!loading && !error && filteredNotes.length > 0 && (
           <ul className="grid grid-cols-3 items-start gap-5">
             {filteredNotes.map((note) => (
               <li
