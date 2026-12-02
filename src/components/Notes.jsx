@@ -1,22 +1,26 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import NoteCard from './NoteCard.jsx'
 
 function Notes() {
   const [notes, setNotes] = useState([
     {
       id: 1,
-      title: "Review map and filter",
-      body: "Redo the TodoMVC steps without looking at the guide."
+      title: 'Review map and filter',
+      body: 'Redo the TodoMVC steps without looking at the guide.',
     },
     {
       id: 2,
-      title: "Prepare for the quiz",
-      body: "Practice writing one handler for many inputs."
-    }
+      title: 'Prepare for the quiz',
+      body: 'Practice writing one handler for many inputs.',
+    },
   ])
 
   const [form, setForm] = useState({ title: '', body: '' })
   const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    localStorage.setItem('notes', JSON.stringify(notes))
+  }, [notes])
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -32,7 +36,7 @@ function Notes() {
     const newNote = {
       id: Date.now(),
       title: trimmedTitle,
-      body: trimmedBody
+      body: trimmedBody,
     }
 
     setNotes([...notes, newNote])
@@ -55,7 +59,9 @@ function Notes() {
         </h1>
 
         <div>
-          <p className="mb-2 text-[13px] font-normal tracking-wide text-[#949494]">SEARCH</p>
+          <p className="mb-2 text-[13px] font-normal tracking-wide text-[#949494]">
+            SEARCH
+          </p>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -63,9 +69,11 @@ function Notes() {
             className="h-[52px] w-full border border-[#e6e6e6] px-4 text-lg outline-none placeholder:text-black/40 placeholder:italic focus:border-[#cf7d7d]"
           />
         </div>
-        
+
         <form onSubmit={handleSubmit} className="grid gap-3">
-          <p className="text-[13px] font-normal tracking-wide text-[#949494]">NEW NOTE</p>
+          <p className="text-[13px] font-normal tracking-wide text-[#949494]">
+            NEW NOTE
+          </p>
           <input
             name="title"
             value={form.title}
@@ -79,7 +87,7 @@ function Notes() {
             value={form.body}
             onChange={handleChange}
             placeholder="Write your note"
-            className="h-[120px] w-full resize-none py-3 border border-[#e6e6e6] px-4 text-lg outline-none placeholder:text-black/40 placeholder:italic focus:border-[#cf7d7d]"
+            className="h-[120px] w-full resize-none border border-[#e6e6e6] px-4 py-3 text-lg outline-none placeholder:text-black/40 placeholder:italic focus:border-[#cf7d7d]"
           />
 
           <button
@@ -99,11 +107,11 @@ function Notes() {
         ) : (
           <ul className="grid grid-cols-3 items-start gap-5">
             {filteredNotes.map((note) => (
-              <li key={note.id} className="relative min-h-32 bg-white px-6 py-5 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]">
-                <NoteCard
-                  title={note.title}
-                  body={note.body}
-                />
+              <li
+                key={note.id}
+                className="relative min-h-32 bg-white px-6 py-5 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]"
+              >
+                <NoteCard title={note.title} body={note.body} />
                 <button
                   type="button"
                   onClick={() => deleteNote(note.id)}
