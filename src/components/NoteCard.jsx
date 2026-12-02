@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react'
+import { useState, useContext, memo } from 'react'
 import { SettingsContext } from '../SettingsContext.js'
 
 function NoteCard({ title, body }) {
@@ -38,4 +38,4 @@ function NoteCard({ title, body }) {
   )
 }
 
-export default NoteCard
+export default memo(NoteCard)

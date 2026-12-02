@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import NoteCard from './NoteCard.jsx'
 
 const startingNotes = [
@@ -58,9 +58,9 @@ function Notes() {
     titleRef.current?.focus()
   }
 
-  const deleteNote = (id) => {
-    setNotes(notes.filter((note) => note.id !== id))
-  }
+  const deleteNote = useCallback((id) => {
+    setNotes((prev) => prev.filter((note) => note.id !== id))
+  }, [])
 
   const filteredNotes = useMemo(() => {
     return notes.filter((note) =>
