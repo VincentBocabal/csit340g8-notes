@@ -1,10 +1,27 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { SettingsContext } from './SettingsContext.js'
 import Notes from './components/Notes.jsx'
 import Info from './components/Info.jsx'
 
+function loadLargeTextSetting() {
+  try {
+    const saved = localStorage.getItem('largeText')
+    return saved ? JSON.parse(saved) === true : false
+  } catch {
+    return false
+  }
+}
+
 function App() {
-  const [largeText, setLargeText] = useState(false)
+  const [largeText, setLargeText] = useState(loadLargeTextSetting)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('largeText', JSON.stringify(largeText))
+    } catch {
+      // Ignore storage errors
+    }
+  }, [largeText])
 
   return (
     <SettingsContext value={{ largeText, setLargeText }}>
