@@ -37,7 +37,7 @@ function Notes() {
         const data = await res.json()
         if (!ignore) setNotes(data)
       } catch (err) {
-        if (!ignore) setError(err.message)
+        if (!ignore) setError(err.message || 'Failed to load notes')
       }
       if (!ignore) setLoading(false)
     }
